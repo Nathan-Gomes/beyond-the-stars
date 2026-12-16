@@ -351,7 +351,9 @@ def results_view() -> None:
         unsafe_allow_html=True,
     )
     notes = [f"{len(sup)} of {len(p)} grid plans inside training support; {int(p['feasible'].sum())} meet all targets."]
-    if result.status != "ok":
+    if sup.empty:
+        notes.append("No grid plans fall within training support for this site, demand forecast and service length.")
+    elif result.status != "ok":
         near = ", ".join(
             f"{int(r.staff_count)} staff / {int(r.meals_prepared)} meals (misses {r.failed_targets})"
             for _, r in result.nearest.iterrows()

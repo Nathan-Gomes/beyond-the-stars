@@ -110,7 +110,20 @@ def test_infeasible_targets_show_shortfalls():
     at.session_state["min_rating"] = 4.95
     at.run()
     at.button(key="btn_compare").click().run()
-    assert "No plan qualifies" in text(at)
+    result = text(at)
+    assert "No plan qualifies" in result
+    assert "Nearest, not feasible" in result
+
+
+def test_results_explain_when_no_grid_plan_is_supported():
+    at = run()
+    at.number_input(key="expected_demand").set_value(600).run()
+    at.button(key="btn_compare").click().run()
+
+    assert not at.exception
+    result = text(at)
+    assert "No grid plans fall within training support" in result
+    assert "Nearest, not feasible" not in result
 
 
 def test_evaluation_view_matches_report():
