@@ -26,10 +26,17 @@ class ModelArtifactsMissing(RuntimeError):
     pass
 
 
+_BUNDLES: dict = {}
+
+
 def load_bundle(path=BUNDLE_PATH) -> dict:
+    """Load the model bundle once per process (serve.py preloads it before the server accepts visitors)."""
     if not path.exists():
         raise ModelArtifactsMissing(f"Model artifacts not found at {path}. Run: python -m src.pipeline")
-    return joblib.load(path)
+    key = str(path.resolve())
+    if key not in _BUNDLES:
+        _BUNDLES[key] = joblib.load(path)
+    return _BUNDLES[key]
 
 
 # ---------------------------------------------------------------- cost

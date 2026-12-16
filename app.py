@@ -155,11 +155,19 @@ def run_search() -> None:
 for k, v in defaults_state().items():
     st.session_state.setdefault(k, v)
 
+loading = st.empty()
+loading.markdown(
+    '<div class="bts-note" style="font-size:16px;padding:40px 0">Loading the simulator&hellip; '
+    "the first visit after the app wakes can take up to a minute.</div>",
+    unsafe_allow_html=True,
+)
 try:
     BUNDLE = bundle_cached()
 except ModelArtifactsMissing as exc:
+    loading.empty()
     st.error(f"{exc}")
     st.stop()
+loading.empty()
 
 
 # ---------------------------------------------------------------- sidebar
