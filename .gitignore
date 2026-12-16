@@ -5,4 +5,4 @@ __pycache__/
 .DS_Store
 dist/
 *.zip
-outputs/interview_handoff.md
+outputs/presentation_handoff.md

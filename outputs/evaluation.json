@@ -1,0 +1,389 @@
+{
+  "seed": 20261215,
+  "build_version": "1.0.0",
+  "rows_total": 3200,
+  "split": {
+    "train": {
+      "rows": 1920,
+      "dates": 480,
+      "first_date": "2023-01-02",
+      "last_date": "2024-04-25"
+    },
+    "validation": {
+      "rows": 640,
+      "dates": 160,
+      "first_date": "2024-04-26",
+      "last_date": "2024-10-02"
+    },
+    "test": {
+      "rows": 640,
+      "dates": 160,
+      "first_date": "2024-10-03",
+      "last_date": "2025-03-11"
+    }
+  },
+  "split_rule": "chronological 60/20/20 by distinct date; all sites on a date stay together",
+  "features": [
+    "location",
+    "day_of_week",
+    "expected_demand",
+    "staff_count",
+    "meals_prepared",
+    "service_hours",
+    "customers_per_staff_hour",
+    "meals_per_expected_customer"
+  ],
+  "tie_rule": "Select on validation MAE. A simpler family (order: historical_mean, ridge, random_forest) is kept when its validation MAE is within 2% of the best. Fixed before test scoring.",
+  "clipping": {
+    "wait": "[0, 120] minutes",
+    "rating": "[1, 5]",
+    "served": "[0, meals_prepared]"
+  },
+  "targets": {
+    "wait": {
+      "column": "observed_wait_minutes",
+      "unit": "minutes",
+      "validation": {
+        "historical_mean": {
+          "mae": 25.18070694986979,
+          "rmse": 31.391238163328072,
+          "n": 640
+        },
+        "ridge": {
+          "mae": 15.688069517344577,
+          "rmse": 22.422435046687486,
+          "n": 640
+        },
+        "random_forest": {
+          "mae": 13.322240911149887,
+          "rmse": 22.462327146535632,
+          "n": 640
+        }
+      },
+      "test": {
+        "historical_mean": {
+          "mae": 24.847997680664065,
+          "rmse": 31.292007261616742,
+          "n": 640
+        },
+        "ridge": {
+          "mae": 17.131347844082548,
+          "rmse": 23.435963889851443,
+          "n": 640
+        },
+        "random_forest": {
+          "mae": 14.633771486527177,
+          "rmse": 22.979880128590455,
+          "n": 640
+        }
+      },
+      "test_mae_by_demand_band": {
+        "historical_mean": {
+          "[0, 150)": {
+            "mae": 24.60213461401256,
+            "n": 219
+          },
+          "[150, 200)": {
+            "mae": 27.930494610821764,
+            "n": 216
+          },
+          "[200, 250)": {
+            "mae": 22.72492264394685,
+            "n": 127
+          },
+          "[250, 1000)": {
+            "mae": 20.45896183894231,
+            "n": 78
+          }
+        },
+        "ridge": {
+          "[0, 150)": {
+            "mae": 16.82394079041581,
+            "n": 219
+          },
+          "[150, 200)": {
+            "mae": 19.347827337538707,
+            "n": 216
+          },
+          "[200, 250)": {
+            "mae": 17.198352977013048,
+            "n": 127
+          },
+          "[250, 1000)": {
+            "mae": 11.747410950291627,
+            "n": 78
+          }
+        },
+        "random_forest": {
+          "[0, 150)": {
+            "mae": 14.651676507530983,
+            "n": 219
+          },
+          "[150, 200)": {
+            "mae": 15.189439720760287,
+            "n": 216
+          },
+          "[200, 250)": {
+            "mae": 16.25113517434448,
+            "n": 127
+          },
+          "[250, 1000)": {
+            "mae": 10.411326274386367,
+            "n": 78
+          }
+        }
+      },
+      "tuned_params": {
+        "historical_mean": {},
+        "ridge": {
+          "alpha": 0.1
+        },
+        "random_forest": {
+          "min_samples_leaf": 10,
+          "max_features": 1.0
+        }
+      },
+      "selected": "random_forest",
+      "selection_reason": "lowest validation MAE (13.3222)",
+      "test_lowest_mae": [
+        "random_forest"
+      ],
+      "baselines": {}
+    },
+    "served": {
+      "column": "meals_served",
+      "unit": "meals",
+      "validation": {
+        "historical_mean": {
+          "mae": 30.894493815104163,
+          "rmse": 45.017937841958656,
+          "n": 640
+        },
+        "ridge": {
+          "mae": 10.634717140924622,
+          "rmse": 14.332202169088895,
+          "n": 640
+        },
+        "random_forest": {
+          "mae": 9.292375227526485,
+          "rmse": 13.057439899764296,
+          "n": 640
+        }
+      },
+      "test": {
+        "historical_mean": {
+          "mae": 31.70593627929687,
+          "rmse": 46.755659836475154,
+          "n": 640
+        },
+        "ridge": {
+          "mae": 10.902953406357245,
+          "rmse": 15.187355563540487,
+          "n": 640
+        },
+        "random_forest": {
+          "mae": 9.476183498314379,
+          "rmse": 13.784932343950139,
+          "n": 640
+        }
+      },
+      "test_mae_by_demand_band": {
+        "historical_mean": {
+          "[0, 150)": {
+            "mae": 17.220785174086757,
+            "n": 219
+          },
+          "[150, 200)": {
+            "mae": 14.531448929398149,
+            "n": 216
+          },
+          "[200, 250)": {
+            "mae": 47.60245755413382,
+            "n": 127
+          },
+          "[250, 1000)": {
+            "mae": 94.05310496794868,
+            "n": 78
+          }
+        },
+        "ridge": {
+          "[0, 150)": {
+            "mae": 8.416561519234396,
+            "n": 219
+          },
+          "[150, 200)": {
+            "mae": 11.30583624204496,
+            "n": 216
+          },
+          "[200, 250)": {
+            "mae": 12.34198095914835,
+            "n": 127
+          },
+          "[250, 1000)": {
+            "mae": 14.425269195676309,
+            "n": 78
+          }
+        },
+        "random_forest": {
+          "[0, 150)": {
+            "mae": 7.571975680243383,
+            "n": 219
+          },
+          "[150, 200)": {
+            "mae": 9.871888802782859,
+            "n": 216
+          },
+          "[200, 250)": {
+            "mae": 9.788582854864684,
+            "n": 127
+          },
+          "[250, 1000)": {
+            "mae": 13.21816360229473,
+            "n": 78
+          }
+        }
+      },
+      "tuned_params": {
+        "historical_mean": {},
+        "ridge": {
+          "alpha": 10.0
+        },
+        "random_forest": {
+          "min_samples_leaf": 5,
+          "max_features": 1.0
+        }
+      },
+      "selected": "random_forest",
+      "selection_reason": "lowest validation MAE (9.2924)",
+      "test_lowest_mae": [
+        "random_forest"
+      ],
+      "baselines": {
+        "capacity_rule": {
+          "validation": {
+            "mae": 10.6203125,
+            "rmse": 17.14136991316622,
+            "n": 640
+          },
+          "test": {
+            "mae": 11.3125,
+            "rmse": 17.970983556834057,
+            "n": 640
+          },
+          "definition": "min(meals_prepared, expected_demand)"
+        }
+      }
+    },
+    "rating": {
+      "column": "observed_rating",
+      "unit": "rating points (1-5)",
+      "validation": {
+        "historical_mean": {
+          "mae": 0.48739783203125003,
+          "rmse": 0.6269900713938498,
+          "n": 640
+        },
+        "ridge": {
+          "mae": 0.3556885049986152,
+          "rmse": 0.4854258168766952,
+          "n": 640
+        },
+        "random_forest": {
+          "mae": 0.3041279882093371,
+          "rmse": 0.44262512805485865,
+          "n": 640
+        }
+      },
+      "test": {
+        "historical_mean": {
+          "mae": 0.4853228906250001,
+          "rmse": 0.6272773939065954,
+          "n": 640
+        },
+        "ridge": {
+          "mae": 0.3759417383223732,
+          "rmse": 0.4911652226548021,
+          "n": 640
+        },
+        "random_forest": {
+          "mae": 0.3060577610644005,
+          "rmse": 0.42973623258535676,
+          "n": 640
+        }
+      },
+      "test_mae_by_demand_band": {
+        "historical_mean": {
+          "[0, 150)": {
+            "mae": 0.4848859589041097,
+            "n": 219
+          },
+          "[150, 200)": {
+            "mae": 0.5041409722222222,
+            "n": 216
+          },
+          "[200, 250)": {
+            "mae": 0.4835698818897638,
+            "n": 127
+          },
+          "[250, 1000)": {
+            "mae": 0.4372923076923077,
+            "n": 78
+          }
+        },
+        "ridge": {
+          "[0, 150)": {
+            "mae": 0.3454221390095186,
+            "n": 219
+          },
+          "[150, 200)": {
+            "mae": 0.38329791980647515,
+            "n": 216
+          },
+          "[200, 250)": {
+            "mae": 0.4222260617496771,
+            "n": 127
+          },
+          "[250, 1000)": {
+            "mae": 0.36590004567726436,
+            "n": 78
+          }
+        },
+        "random_forest": {
+          "[0, 150)": {
+            "mae": 0.2932172393491547,
+            "n": 219
+          },
+          "[150, 200)": {
+            "mae": 0.32097007698615476,
+            "n": 216
+          },
+          "[200, 250)": {
+            "mae": 0.3208121720442643,
+            "n": 127
+          },
+          "[250, 1000)": {
+            "mae": 0.2767911433989803,
+            "n": 78
+          }
+        }
+      },
+      "tuned_params": {
+        "historical_mean": {},
+        "ridge": {
+          "alpha": 1.0
+        },
+        "random_forest": {
+          "min_samples_leaf": 10,
+          "max_features": 1.0
+        }
+      },
+      "selected": "random_forest",
+      "selection_reason": "lowest validation MAE (0.3041)",
+      "test_lowest_mae": [
+        "random_forest"
+      ],
+      "baselines": {}
+    }
+  },
+  "training_seconds": 6.7
+}

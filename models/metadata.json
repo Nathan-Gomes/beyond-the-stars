@@ -1,0 +1,90 @@
+{
+  "build_version": "1.0.0",
+  "seed": 20261215,
+  "selected": {
+    "wait": "random_forest",
+    "served": "random_forest",
+    "rating": "random_forest"
+  },
+  "features": [
+    "location",
+    "day_of_week",
+    "expected_demand",
+    "staff_count",
+    "meals_prepared",
+    "service_hours",
+    "customers_per_staff_hour",
+    "meals_per_expected_customer"
+  ],
+  "support": {
+    "quantiles": [
+      0.01,
+      0.99
+    ],
+    "sites": {
+      "Business Tower": {
+        "expected_demand": [
+          76.0,
+          178.0
+        ]
+      },
+      "Health Sciences": {
+        "expected_demand": [
+          87.0,
+          205.0
+        ]
+      },
+      "Main Campus": {
+        "expected_demand": [
+          111.0,
+          252.61
+        ]
+      },
+      "Residence Hall": {
+        "expected_demand": [
+          132.39,
+          323.22
+        ]
+      }
+    },
+    "service_hours": [
+      3,
+      4,
+      5
+    ],
+    "staff_count": [
+      2,
+      8
+    ],
+    "meals_prepared": [
+      100,
+      350
+    ],
+    "customers_per_staff_hour": [
+      4.120607142857143,
+      25.56833333333331
+    ],
+    "meals_per_expected_customer": [
+      0.6029420150397377,
+      2.5209183673469315
+    ]
+  },
+  "defaults": {
+    "location": "Main Campus",
+    "day_of_week": "Wed",
+    "expected_demand": 220,
+    "staff_count": 4,
+    "meals_prepared": 200,
+    "service_hours": 4,
+    "hourly_cost": 22.0,
+    "meal_cost": 4.5,
+    "min_rating": 4.2,
+    "max_wait": 15.0,
+    "min_coverage": 0.95
+  },
+  "sklearn_version": "1.10.0",
+  "trained_rows": 2560,
+  "model_files": [
+    "model_bundle.joblib"
+  ]
+}
