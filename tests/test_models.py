@@ -82,9 +82,20 @@ def test_unknown_target_rejected():
 
 
 def test_retraining_reproduces_metrics(data, evaluation):
+    """Same seed and versions reproduce metrics to 1e-9 on the reference platform recorded in the manifest.
+
+    Other platforms (e.g. Linux CI) can break Random Forest split ties differently; there the check is 0.1%.
+    """
+    import json
+    import platform
+
+    from src.config import OUTPUTS_DIR
     from src.train_models import train
 
+    manifest = json.loads((OUTPUTS_DIR / "run_manifest.json").read_text())
+    same_platform = manifest["platform"].startswith(f"{platform.system()} ") and platform.machine() in manifest["platform"]
+    rel = 1e-9 if same_platform else 1e-3
     _, again = train(data, verbose=False)
     for t in TARGETS:
         for m in MODEL_ORDER:
-            assert again["targets"][t]["test"][m]["mae"] == pytest.approx(evaluation["targets"][t]["test"][m]["mae"], rel=1e-9)
+            assert again["targets"][t]["test"][m]["mae"] == pytest.approx(evaluation["targets"][t]["test"][m]["mae"], rel=rel)
