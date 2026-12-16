@@ -33,14 +33,14 @@
     "models/model_bundle.joblib": "2be8f312ae23cfc6b7bc51a449fa5d4412c09bce997721e54240fb56a10c29f2",
     "models/metadata.json": "0c1ff20cf929d09fcda10edf940e3dd2ff7cac512f5fd66abc240f581fb1ed91"
   },
-  "evaluation_sha256": "af4141e1a8723a2970f4093f5f252c83efd5f3e9e69f38fa6cd6751fc1e0e721",
+  "evaluation_sha256": "7f399bfb34337252315767fe9926367c2caffe4a3cc6a4b08718576ad10656bd",
   "screenshots": {
     "screenshots/05_model_evaluation.png": "82cabd66755e06ed264de04248269ba2e93cc56837daac327166f4fe66f1d08e",
     "screenshots/06_simulator_default.png": "ecef27b1e392388a584d25d5ee9e3fb5e8422b45537dbea4137d9ca66ddc79e2",
-    "screenshots/07_scenario_results.png": "c4f9c3d39899614c36c6ae853cd5b7e723512c85727d410688df14e3f06f9606"
+    "screenshots/07_scenario_results.png": "84dadc50b0a92bc18563544255f4eb19d9651b063dd7b3473ddfb5308589d87b"
   },
   "screenshot_viewport": "1280x720 CSS px at device scale 1.25 (1600x900 PNG), headless Chrome",
-  "tests": "121 passed in 14.54s",
+  "tests": "122 passed in 17.99s",
   "selected_models": {
     "wait": "Random Forest",
     "served": "Random Forest",

@@ -72,8 +72,8 @@ def test_compare_plans_shows_results():
     assert not at.exception
     assert at.query_params["view"] == ["results"] or at.query_params["view"] == "results"
     t = text(at)
-    assert "Lowest-cost feasible" in t
-    assert "Current plan" in t
+    assert "Recommended" in t
+    assert "Today&#x27;s plan" in t  # apostrophe is HTML-escaped in the table
 
 
 def test_changed_inputs_clear_stale_results():

@@ -28,6 +28,7 @@ from src.scenario_engine import (
 TEAL, INK, RED, MUTED, LINE = "#106B63", "#202F30", "#A8483F", "#6B7476", "#DEDAD0"
 BADGE = "Simulated data — proof of concept"
 VIEWS = {"simulator": "Simulator", "results": "Compare plans", "evaluation": "Model evaluation"}
+PLAN_NAMES = {"Current plan": "Today's plan", "Lowest-cost feasible": "Recommended", "Higher service": "Higher-service option"}
 
 INPUT_KEYS = [
     "location",
@@ -94,6 +95,7 @@ st.markdown(
   .bts-row {{ display:flex; justify-content:space-between; font-size:16px; padding:3px 0; border-top:1px solid #EEEBE3; }}
   .bts-row:first-of-type {{ border-top:none; }}
   .bts-note {{ font-size:13px; color:{MUTED}; margin-top:6px; }}
+  .bts-how {{ font-size:15px; color:{INK}; margin:2px 0 4px; }}
   table.bts {{ width:100%; border-collapse:collapse; background:#fff; border:1px solid {LINE}; font-size:16px; }}
   table.bts th {{ text-align:right; font-weight:600; color:{MUTED}; font-size:13px; padding:7px 10px;
                  border-bottom:1.5px solid {INK}; text-transform:uppercase; letter-spacing:.03em; }}
@@ -319,31 +321,52 @@ def results_view() -> None:
 
     p = result.plans
     sup = p[p["supported"]]
+    cur = result.current
+    sel = result.selected
+    how = (
+        "<b>How to read it:</b> each dot is one plan. Further right costs more; higher means happier customers. "
+        "Teal dots meet all 3 targets."
+    )
+    if sel is not None:
+        how += " The <b>star</b> is the cheapest of them."
+    st.markdown(f'<div class="bts-how">{how}</div>', unsafe_allow_html=True)
+
     fig = go.Figure()
     infeas = sup[~sup["feasible"]]
     feas = sup[sup["feasible"]]
     fig.add_scatter(x=infeas.direct_cost, y=infeas.pred_rating, mode="markers", name="Misses a target",
-                    marker=dict(symbol="x-thin", size=8, color="#B9B3A6", line=dict(width=1.6, color="#A59E90")))
-    fig.add_scatter(x=feas.direct_cost, y=feas.pred_rating, mode="markers", name="Meets all targets",
-                    marker=dict(symbol="circle-open", size=9, color=TEAL, line=dict(width=1.8)))
+                    marker=dict(symbol="circle", size=7, color="#D3CEC4"))
+    fig.add_scatter(x=feas.direct_cost, y=feas.pred_rating, mode="markers", name="Meets all 3 targets",
+                    marker=dict(symbol="circle-open", size=9, color=TEAL, line=dict(width=2)))
     front = p[p["on_frontier"]].sort_values("cost_cents")
     if not front.empty:
-        fig.add_scatter(x=front.direct_cost, y=front.pred_rating, mode="lines+markers", name="Feasible frontier",
-                        line=dict(color=TEAL, width=2.5), marker=dict(size=9, color=TEAL))
-    cur = result.current
-    fig.add_scatter(x=[cur.direct_cost], y=[cur.pred_rating], mode="markers", name="Current plan",
-                    marker=dict(symbol="diamond", size=15, color=RED, line=dict(width=1.5, color=INK)))
-    if result.selected is not None:
-        s = result.selected
-        fig.add_scatter(x=[s.direct_cost], y=[s.pred_rating], mode="markers", name="Selected plan",
-                        marker=dict(symbol="star", size=20, color=INK, line=dict(width=1.5, color="#fff")))
+        fig.add_scatter(x=front.direct_cost, y=front.pred_rating, mode="lines+markers", name="Best rating at each price",
+                        line=dict(color=TEAL, width=2.5), marker=dict(size=8, color=TEAL))
+    fig.add_scatter(x=[cur.direct_cost], y=[cur.pred_rating], mode="markers", name="Today's plan",
+                    marker=dict(symbol="diamond", size=16, color=RED, line=dict(width=1.5, color=INK)))
+    misses = 3 - int(cur.pass_rating) - int(cur.pass_wait) - int(cur.pass_coverage)
+    fig.add_annotation(x=cur.direct_cost, y=cur.pred_rating, ax=70, ay=48, showarrow=True, arrowhead=0, arrowcolor=MUTED,
+                       align="left", font=dict(size=14, color=INK), bgcolor="rgba(255,255,255,.9)",
+                       text=f"<b>Today's plan</b><br>{fmt_money(cur.direct_cost)} · "
+                            + ("meets all 3 targets" if misses == 0 else f"misses {misses} of 3 targets"))
+    if sel is not None:
+        fig.add_scatter(x=[sel.direct_cost], y=[sel.pred_rating], mode="markers", name="Recommended",
+                        marker=dict(symbol="star", size=22, color=INK, line=dict(width=1.5, color="#fff")))
+        fig.add_annotation(x=sel.direct_cost, y=sel.pred_rating, ax=60, ay=62, showarrow=True, arrowhead=0,
+                           arrowcolor=MUTED, align="left", font=dict(size=14, color=INK), bgcolor="rgba(255,255,255,.9)",
+                           text=f"<b>Recommended</b><br>{fmt_money(sel.direct_cost)} "
+                                f"({fmt_money(sel.direct_cost - cur.direct_cost, signed=True)}) · cheapest plan<br>"
+                                "that meets all 3 targets")
     fig.add_hline(y=inputs.min_rating, line=dict(color=MUTED, dash="dot", width=1.2))
+    fig.add_annotation(x=0, xref="paper", xanchor="left", y=inputs.min_rating, yanchor="bottom", showarrow=False,
+                       text=f"rating target {inputs.min_rating:.1f}", font=dict(size=13, color=MUTED))
     fig.update_layout(
-        height=318, margin=dict(l=10, r=10, t=6, b=10), paper_bgcolor="#FAF9F4", plot_bgcolor="#fff",
+        height=300, margin=dict(l=10, r=10, t=6, b=10), paper_bgcolor="#FAF9F4", plot_bgcolor="#fff",
         font=dict(color=INK, size=15),
         legend=dict(orientation="v", x=1.01, y=1, font=dict(size=14), bgcolor="rgba(0,0,0,0)"),
-        xaxis=dict(title="Direct cost (CAD)", tickprefix="$", separatethousands=True, gridcolor="#EEEBE3"),
-        yaxis=dict(title="Predicted rating (out of 5)", gridcolor="#EEEBE3"),
+        xaxis=dict(title="Cost of the plan (staff wages + ingredients, CAD)", tickprefix="$", separatethousands=True,
+                   gridcolor="#EEEBE3"),
+        yaxis=dict(title="Customer rating (out of 5)", gridcolor="#EEEBE3"),
         hovermode=False,
     )
     st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False, "staticPlot": True})
@@ -355,15 +378,15 @@ def results_view() -> None:
         mark_txt = "✓ " if status_cls == "ok" else "✗ "
         rows.append(
             "<tr>"
-            f"<td>{esc(r['Plan'])}</td><td>{r['Staff']}</td><td>{r['Meals']}</td><td>{r['Rating']:.2f}</td>"
+            f"<td>{esc(PLAN_NAMES.get(r['Plan'], r['Plan']))}</td><td>{r['Staff']}</td><td>{r['Meals']}</td><td>{r['Rating']:.2f}</td>"
             f"<td>{r['Wait (min)']:.1f}</td><td>{r['Coverage']:.1%}</td><td>{r['Leftovers']:.0f}</td>"
             f"<td>{fmt_money(r['Direct cost'])}</td><td>{fmt_money(r['Change vs current'], signed=True)}</td>"
             f'<td class="{status_cls}" style="color:inherit"><span class="{status_cls}">{mark_txt}{esc(r["Status"])}</span></td>'
             "</tr>"
         )
     st.markdown(
-        '<table class="bts"><tr><th>Plan</th><th>Staff</th><th>Meals</th><th>Rating</th><th>Wait min</th>'
-        "<th>Coverage</th><th>Leftovers</th><th>Direct cost</th><th>vs current</th><th>Status</th></tr>"
+        '<table class="bts"><tr><th>Plan</th><th>Employees</th><th>Meals</th><th>Rating</th><th>Wait min</th>'
+        "<th>Customers fed</th><th>Leftovers</th><th>Cost</th><th>vs today</th><th>Status</th></tr>"
         + "".join(rows) + "</table>",
         unsafe_allow_html=True,
     )
