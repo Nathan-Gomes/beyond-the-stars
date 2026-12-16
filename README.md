@@ -10,7 +10,10 @@ value beyond spreadsheet arithmetic, and where a simple capacity rule is close e
 > **Simulated data — proof of concept.** All sites, service periods and costs are synthetic and hypothetical.
 > Results show the method, not real-world accuracy, savings or causal effects.
 
-**Live demo:** [nathan-gomes.com/Project-Beyond-the-Stars.dc.html](https://www.nathan-gomes.com/Project-Beyond-the-Stars.dc.html#simulator)
+**Live app:** [beyond-the-stars-wrq8.onrender.com](https://beyond-the-stars-wrq8.onrender.com) (Render free tier: the first
+load after idle can take up to a minute).
+
+**In-browser demo:** [nathan-gomes.com/Project-Beyond-the-Stars.dc.html](https://www.nathan-gomes.com/Project-Beyond-the-Stars.dc.html#simulator)
 runs the simulator in the browser. `scripts/export_web.py` exports the trained models' predictions for every plan on
 the web grid, and the page reruns cost, targets, search and frontier with the same rules as the Python engine (a
 parity check confirms both pick the same plans in 11 scenarios).
