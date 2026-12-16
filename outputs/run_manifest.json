@@ -33,14 +33,14 @@
     "models/model_bundle.joblib": "2be8f312ae23cfc6b7bc51a449fa5d4412c09bce997721e54240fb56a10c29f2",
     "models/metadata.json": "0c1ff20cf929d09fcda10edf940e3dd2ff7cac512f5fd66abc240f581fb1ed91"
   },
-  "evaluation_sha256": "44c89b75c23d8ddf567c037ae3fa341d7554fe173b5e865f36167a0afb1dabb9",
+  "evaluation_sha256": "af4141e1a8723a2970f4093f5f252c83efd5f3e9e69f38fa6cd6751fc1e0e721",
   "screenshots": {
     "screenshots/05_model_evaluation.png": "82cabd66755e06ed264de04248269ba2e93cc56837daac327166f4fe66f1d08e",
     "screenshots/06_simulator_default.png": "ecef27b1e392388a584d25d5ee9e3fb5e8422b45537dbea4137d9ca66ddc79e2",
     "screenshots/07_scenario_results.png": "c4f9c3d39899614c36c6ae853cd5b7e723512c85727d410688df14e3f06f9606"
   },
   "screenshot_viewport": "1280x720 CSS px at device scale 1.25 (1600x900 PNG), headless Chrome",
-  "tests": "121 passed in 14.55s",
+  "tests": "121 passed in 14.54s",
   "selected_models": {
     "wait": "Random Forest",
     "served": "Random Forest",
