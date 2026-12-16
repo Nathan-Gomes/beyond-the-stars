@@ -10,6 +10,11 @@ value beyond spreadsheet arithmetic, and where a simple capacity rule is close e
 > **Simulated data — proof of concept.** All sites, service periods and costs are synthetic and hypothetical.
 > Results show the method, not real-world accuracy, savings or causal effects.
 
+**Live demo:** [nathan-gomes.com/Project-Beyond-the-Stars.dc.html](https://www.nathan-gomes.com/Project-Beyond-the-Stars.dc.html#simulator)
+runs the simulator in the browser. `scripts/export_web.py` exports the trained models' predictions for every plan on
+the web grid, and the page reruns cost, targets, search and frontier with the same rules as the Python engine (a
+parity check confirms both pick the same plans in 11 scenarios).
+
 ![Simulator after Reset](screenshots/06_simulator_default.png)
 
 ## Results
@@ -69,6 +74,7 @@ network at runtime: no API keys, no paid services.
 | Regenerate everything including screenshots, tests and manifest | `./scripts/regenerate.sh` |
 | Run the tests | `python -m pytest -q` |
 | Recapture the three screenshots only | `python scripts/capture_screenshots.py` (needs Google Chrome) |
+| Export data for the web version | `python scripts/export_web.py OUT.json` |
 | Offline rehearsal | Turn Wi-Fi off, then `streamlit run app.py` |
 
 Views: `?view=simulator` (default), `?view=results` and `?view=evaluation`.
