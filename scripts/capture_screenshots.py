@@ -25,6 +25,8 @@ OUT = ROOT / "screenshots"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 PORT_DEVTOOLS = 9341
 W, H, SCALE = 1280, 720, 1.25
+# --slides: a smaller viewport at a higher scale, so text is ~1.33x larger in the same 1600x900 image
+SLIDE_W, SLIDE_H, SLIDE_SCALE = 960, 540, 1600 / 960
 
 
 class Page:
@@ -82,8 +84,10 @@ class Page:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="")
+    ap.add_argument("--slides", action="store_true", help="half-slide versions in screenshots/slides/")
     args = ap.parse_args()
-    OUT.mkdir(exist_ok=True)
+    out = OUT / "slides" if args.slides else OUT
+    out.mkdir(parents=True, exist_ok=True)
 
     app = None
     url = args.url
@@ -118,24 +122,35 @@ def main() -> int:
                 time.sleep(0.2)
         page = Page(websocket.create_connection(target["webSocketDebuggerUrl"], timeout=60))
         page.call("Page.enable")
-        page.call("Emulation.setDeviceMetricsOverride", width=W, height=H, deviceScaleFactor=SCALE, mobile=False)
+        if args.slides:
+            page.call("Emulation.setDeviceMetricsOverride", width=SLIDE_W, height=SLIDE_H, deviceScaleFactor=SLIDE_SCALE,
+                      mobile=False)
+            q = "slide=1&capture=1"
+        else:
+            page.call("Emulation.setDeviceMetricsOverride", width=W, height=H, deviceScaleFactor=SCALE, mobile=False)
+            q = "capture=1"
 
-        page.call("Page.navigate", url=f"{url}/?view=evaluation&capture=1")
+        page.call("Page.navigate", url=f"{url}/?view=evaluation&{q}")
         page.wait_for("document.querySelector('table.bts') !== null")
         page.settle()
-        overflow["05"] = page.shot(OUT / "05_model_evaluation.png")
+        overflow["05"] = page.shot(out / "05_model_evaluation.png")
 
-        page.call("Page.navigate", url=f"{url}/?view=simulator&capture=1")
+        page.call("Page.navigate", url=f"{url}/?view=simulator&{q}")
         page.wait_for("document.querySelector('.bts-tiles') !== null")
         page.settle()
-        page.click_button("Reset")
-        page.settle()
-        overflow["06"] = page.shot(OUT / "06_simulator_default.png")
+        if not args.slides:
+            page.click_button("Reset")
+            page.settle()
+        overflow["06"] = page.shot(out / "06_simulator_default.png")
 
+        if args.slides:
+            page.call("Page.navigate", url=f"{url}/?view=results&{q}")
+            page.wait_for("[...document.querySelectorAll('button')].some(b => b.innerText.trim() === 'Compare plans')")
+            page.settle()
         page.click_button("Compare plans")
         page.wait_for("document.querySelector('.js-plotly-plot') !== null && document.querySelector('table.bts') !== null")
         page.settle()
-        overflow["07"] = page.shot(OUT / "07_scenario_results.png")
+        overflow["07"] = page.shot(out / "07_scenario_results.png")
     finally:
         chrome.terminate()
         if app:

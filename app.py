@@ -53,6 +53,8 @@ CAPTURE_CSS = (
     if st.query_params.get("capture") == "1"
     else ""
 )
+# Slide captures (?slide=1) drop the title bar, tabs, sidebar and secondary text so a half-slide image stays legible.
+SLIDE = st.query_params.get("slide") == "1"
 st.set_page_config(
     page_title="Beyond the Stars · Dining decision simulator",
     layout="wide",
@@ -96,6 +98,9 @@ st.markdown(
   .bts-row:first-of-type {{ border-top:none; }}
   .bts-note {{ font-size:13px; color:{MUTED}; margin-top:6px; }}
   .bts-how {{ font-size:15px; color:{INK}; margin:2px 0 4px; }}
+  table.bts-compact {{ font-size:15px; }}
+  table.bts-compact th {{ padding:5px 8px; white-space:nowrap; font-size:12px; }}
+  table.bts-compact td {{ padding:6px 8px; white-space:nowrap; }}
   table.bts {{ width:100%; border-collapse:collapse; background:#fff; border:1px solid {LINE}; font-size:16px; }}
   table.bts th {{ text-align:right; font-weight:600; color:{MUTED}; font-size:13px; padding:7px 10px;
                  border-bottom:1.5px solid {INK}; text-transform:uppercase; letter-spacing:.03em; }}
@@ -212,12 +217,26 @@ def mark(ok: bool) -> str:
     return '<span class="ok">✓ meets</span>' if ok else '<span class="miss">✗ misses</span>'
 
 
+SLIDE_CAPTIONS = {
+    "results": "<b>Each dot is one plan.</b> Right = costs more · up = happier customers · teal = meets all 3 targets",
+}
+
+
 def header() -> None:
+    if SLIDE:
+        st.markdown(
+            f'<div class="bts-top" style="margin-bottom:4px"><div class="bts-how" style="margin:0">'
+            f'{SLIDE_CAPTIONS.get(view, "")}</div><div class="bts-badge">{BADGE}</div></div>',
+            unsafe_allow_html=True,
+        )
+        return
     st.markdown(
         f'<div class="bts-top"><div class="bts-title">Beyond the Stars <span>· Dining decision simulator</span></div>'
         f'<div class="bts-badge">{BADGE}</div></div>',
         unsafe_allow_html=True,
     )
+    if SLIDE:
+        return
     chosen = st.segmented_control(
         "View", list(VIEWS), default=view, format_func=VIEWS.get, label_visibility="collapsed", key=f"nav_{view}"
     )
@@ -297,6 +316,8 @@ def simulator_view() -> None:
         </div>""",
         unsafe_allow_html=True,
     )
+    if SLIDE:
+        return
     notes = ["Predictions are associations from simulated data, not guarantees."]
     if not plan.supported:
         notes.insert(0, f"⚠ Outside training support: {esc(plan.unsupported_reason)}.")
@@ -329,7 +350,8 @@ def results_view() -> None:
     )
     if sel is not None:
         how += " The <b>star</b> is the cheapest of them."
-    st.markdown(f'<div class="bts-how">{how}</div>', unsafe_allow_html=True)
+    if not SLIDE:
+        st.markdown(f'<div class="bts-how">{how}</div>', unsafe_allow_html=True)
 
     fig = go.Figure()
     infeas = sup[~sup["feasible"]]
@@ -361,7 +383,7 @@ def results_view() -> None:
     fig.add_annotation(x=0, xref="paper", xanchor="left", y=inputs.min_rating, yanchor="bottom", showarrow=False,
                        text=f"rating target {inputs.min_rating:.1f}", font=dict(size=13, color=MUTED))
     fig.update_layout(
-        height=300, margin=dict(l=10, r=10, t=6, b=10), paper_bgcolor="#FAF9F4", plot_bgcolor="#fff",
+        height=235 if SLIDE else 300, margin=dict(l=10, r=10, t=6, b=10), paper_bgcolor="#FAF9F4", plot_bgcolor="#fff",
         font=dict(color=INK, size=15),
         legend=dict(orientation="v", x=1.01, y=1, font=dict(size=14), bgcolor="rgba(0,0,0,0)"),
         xaxis=dict(title="Cost of the plan (staff wages + ingredients, CAD)", tickprefix="$", separatethousands=True,
@@ -372,6 +394,23 @@ def results_view() -> None:
     st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False, "staticPlot": True})
 
     table = comparison_table(result)
+    if SLIDE:
+        compact = []
+        for _, r in table.iterrows():
+            ok = r["Status"] == "Meets targets"
+            status = '<span class="ok">✓ Meets all 3</span>' if ok else f'<span class="miss">✗ {esc(r["Status"])}</span>'
+            compact.append(
+                f"<tr><td>{esc(PLAN_NAMES.get(r['Plan'], r['Plan']))}</td><td>{r['Staff']}</td><td>{r['Meals']}</td>"
+                f"<td>{r['Rating']:.2f}</td><td>{r['Wait (min)']:.1f}</td><td>{r['Coverage']:.1%}</td>"
+                f"<td>{fmt_money(r['Direct cost'])}</td><td>{fmt_money(r['Change vs current'], signed=True)}</td>"
+                f"<td>{status}</td></tr>"
+            )
+        st.markdown(
+            '<table class="bts bts-compact"><tr><th>Plan</th><th>Staff</th><th>Meals</th><th>Rating</th><th>Wait</th>'
+            "<th>Fed</th><th>Cost</th><th>vs today</th><th>Status</th></tr>" + "".join(compact) + "</table>",
+            unsafe_allow_html=True,
+        )
+        return
     rows = []
     for _, r in table.iterrows():
         status_cls = "ok" if r["Status"] == "Meets targets" else "miss"
@@ -390,6 +429,8 @@ def results_view() -> None:
         + "".join(rows) + "</table>",
         unsafe_allow_html=True,
     )
+    if SLIDE:
+        return
     notes = [f"{len(sup)} of {len(p)} grid plans inside training support; {int(p['feasible'].sum())} meet all targets."]
     if sup.empty:
         notes.append("No grid plans fall within training support for this site, demand forecast and service length.")
@@ -436,6 +477,15 @@ def evaluation_view() -> None:
         unsafe_allow_html=True,
     )
     sel = ", ".join(f"{t}: {MODEL_LABELS[ev['targets'][t]['selected']]}" for t in ("rating", "wait", "served"))
+    if SLIDE:
+        st.markdown(
+            f"""<div class="bts-how" style="margin-top:12px;line-height:1.6">
+            <b>Held-out test:</b> {sp['test']['rows']:,} later service periods ({sp['test']['first_date']} to {sp['test']['last_date']}),
+            never used for training ({sp['train']['rows']:,}) or model choice ({sp['validation']['rows']:,}).<br>
+            <b>Spreadsheet rule</b> min(meals, forecast) for meals served: {cap:.2f} meals.</div>""",
+            unsafe_allow_html=True,
+        )
+        return
     st.markdown(
         f"""<div class="bts-tiles" style="grid-template-columns:1.25fr 1fr 1fr;margin-top:12px">
         <div class="bts-tile"><div class="k">Chronological split by date</div>
@@ -454,7 +504,7 @@ def evaluation_view() -> None:
     )
 
 
-if view != "simulator":
+if view != "simulator" or SLIDE:
     # Presentation views: inputs live on the Simulator view, so the sidebar is hidden here.
     st.markdown(
         '<style>section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"],'
