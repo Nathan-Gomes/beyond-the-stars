@@ -46,6 +46,12 @@ INPUT_KEYS = [
 view = st.query_params.get("view", "simulator")
 if view not in VIEWS:
     view = "simulator"
+# Screenshot captures (?capture=1) hide the header and status indicator for clean slides.
+CAPTURE_CSS = (
+    'header[data-testid="stHeader"], [data-testid="stStatusWidget"] { display:none !important; }'
+    if st.query_params.get("capture") == "1"
+    else ""
+)
 st.set_page_config(
     page_title="Beyond the Stars · Dining decision simulator",
     layout="wide",
@@ -55,8 +61,11 @@ st.set_page_config(
 st.markdown(
     f"""
 <style>
-  header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"],
-  [data-testid="stStatusWidget"], footer {{ display:none !important; }}
+  [data-testid="stToolbar"], [data-testid="stDecoration"], footer {{ display:none !important; }}
+  /* Keep Streamlit's running / connecting indicator visible so a dropped connection never looks like a blank page. */
+  header[data-testid="stHeader"] {{ background:transparent !important; pointer-events:none; }}
+  [data-testid="stStatusWidget"] {{ pointer-events:auto; }}
+  {CAPTURE_CSS}
   .block-container {{ padding:14px 26px 0 26px !important; max-width:100% !important; }}
   section[data-testid="stSidebar"] {{ width:286px !important; min-width:286px !important; }}
   section[data-testid="stSidebar"] .block-container, [data-testid="stSidebarContent"] {{ padding-top:0 !important; }}

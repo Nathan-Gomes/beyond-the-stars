@@ -120,12 +120,12 @@ def main() -> int:
         page.call("Page.enable")
         page.call("Emulation.setDeviceMetricsOverride", width=W, height=H, deviceScaleFactor=SCALE, mobile=False)
 
-        page.call("Page.navigate", url=f"{url}/?view=evaluation")
+        page.call("Page.navigate", url=f"{url}/?view=evaluation&capture=1")
         page.wait_for("document.querySelector('table.bts') !== null")
         page.settle()
         overflow["05"] = page.shot(OUT / "05_model_evaluation.png")
 
-        page.call("Page.navigate", url=f"{url}/?view=simulator")
+        page.call("Page.navigate", url=f"{url}/?view=simulator&capture=1")
         page.wait_for("document.querySelector('.bts-tiles') !== null")
         page.settle()
         page.click_button("Reset")
