@@ -59,8 +59,9 @@ def _png_size(path):
 
 
 @pytest.mark.parametrize("name", SCREENSHOTS)
-def test_screenshots_are_1600x900_png(name):
-    assert _png_size(SCREENSHOTS_DIR / name) == (1600, 900)
+def test_screenshots_are_1600_wide_png(name):
+    w, h = _png_size(SCREENSHOTS_DIR / name)
+    assert w == 1600 and h >= 900
 
 
 def test_manifest_hashes_match_files():

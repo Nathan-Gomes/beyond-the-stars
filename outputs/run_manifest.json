@@ -8,7 +8,6 @@
     "pandas": "3.1.2",
     "scikit-learn": "1.10.0",
     "streamlit": "1.68.0",
-    "plotly": "7.2.0",
     "joblib": "1.6.0",
     "pytest": "9.2.0"
   },
@@ -33,14 +32,14 @@
     "models/model_bundle.joblib": "2be8f312ae23cfc6b7bc51a449fa5d4412c09bce997721e54240fb56a10c29f2",
     "models/metadata.json": "0c1ff20cf929d09fcda10edf940e3dd2ff7cac512f5fd66abc240f581fb1ed91"
   },
-  "evaluation_sha256": "7f399bfb34337252315767fe9926367c2caffe4a3cc6a4b08718576ad10656bd",
+  "evaluation_sha256": "6e958fa70f46d26cf4cc32cff06bf78ed31ac2cad34e3bd49926ae215c5edb10",
   "screenshots": {
-    "screenshots/05_model_evaluation.png": "82cabd66755e06ed264de04248269ba2e93cc56837daac327166f4fe66f1d08e",
-    "screenshots/06_simulator_default.png": "ecef27b1e392388a584d25d5ee9e3fb5e8422b45537dbea4137d9ca66ddc79e2",
-    "screenshots/07_scenario_results.png": "84dadc50b0a92bc18563544255f4eb19d9651b063dd7b3473ddfb5308589d87b"
+    "screenshots/05_model_evaluation.png": "f851abf26936e3fb7c0f4aa2f27931853d8f7646f6b34f38c018da02a9113969",
+    "screenshots/06_simulator_default.png": "c7617be3339068fe9c53fd1e17cfc0a5af4ffe80dfa90f8f9266223ab53d0cc7",
+    "screenshots/07_scenario_results.png": "37885ded78ec78e6e7a755ed18135ece8664b435fe9a44c912d5c3666bb49b2e"
   },
-  "screenshot_viewport": "1280x720 CSS px at device scale 1.25 (1600x900 PNG), headless Chrome",
-  "tests": "122 passed in 17.99s",
+  "screenshot_viewport": "1280 CSS px wide at device scale 1.25 (1600 px wide full-page PNG), headless Chrome",
+  "tests": "124 passed in 13.76s",
   "selected_models": {
     "wait": "Random Forest",
     "served": "Random Forest",

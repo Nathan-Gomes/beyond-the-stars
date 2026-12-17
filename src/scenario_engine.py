@@ -109,6 +109,35 @@ def validate(inputs: Inputs) -> None:
 
 # ---------------------------------------------------------------- evaluation
 
+_PRED_CACHE: dict = {}  # id(models) -> {(location, day, demand, hours, staff, meals): (wait, served, rating)}
+_PRED_CACHE_LIMIT = 100_000
+PLAN_KEY = ["location", "day_of_week", "expected_demand", "service_hours", "staff_count", "meals_prepared"]
+
+
+def predict_cached(models: dict, df: pd.DataFrame) -> dict[str, np.ndarray]:
+    """predict_targets with a per-plan memo: the app re-scores the same plans on every slider move.
+
+    Predictions depend only on the six PLAN_KEY columns, so costs and targets can change without touching the models.
+    """
+    cache = _PRED_CACHE.setdefault(id(models), {})
+    keys = list(df[PLAN_KEY].itertuples(index=False, name=None))
+    missing = [i for i, k in enumerate(keys) if k not in cache]
+    if missing:
+        if len(cache) + len(missing) > _PRED_CACHE_LIMIT:
+            cache.clear()
+        new = predict_targets(models, df.iloc[missing].reset_index(drop=True))
+        for j, i in enumerate(missing):
+            cache[keys[i]] = (float(new["wait"][j]), float(new["served"][j]), float(new["rating"][j]))
+    vals = np.array([cache[k] for k in keys], dtype=float).reshape(len(keys), 3)
+    return {"wait": vals[:, 0], "served": vals[:, 1], "rating": vals[:, 2]}
+
+
+def warm(bundle: dict, location: str, day: str, demands, hours) -> int:
+    """Precompute grid predictions for many forecasts in one batch (serve.py calls this before accepting visitors)."""
+    rows = [(location, day, int(d), int(h), s, m) for d in demands for h in hours for s in STAFF_GRID for m in MEALS_GRID]
+    predict_cached(bundle["models"], pd.DataFrame(rows, columns=PLAN_KEY))
+    return len(rows)
+
 
 def support_check(bundle: dict, plans: pd.DataFrame) -> pd.Series:
     """Return '' for supported plans, otherwise the reasons they fall outside training support."""
@@ -146,7 +175,7 @@ def evaluate_plans(bundle: dict, inputs: Inputs, plans: pd.DataFrame) -> pd.Data
     df["day_of_week"] = inputs.day_of_week
     df["expected_demand"] = int(inputs.expected_demand)
     df["service_hours"] = int(inputs.service_hours)
-    preds = predict_targets(bundle["models"], df)
+    preds = predict_cached(bundle["models"], df)
     D = float(inputs.expected_demand)
     M = df["meals_prepared"].to_numpy(dtype=float)
     S = np.clip(preds["served"], 0.0, np.minimum(M, D))
@@ -168,24 +197,16 @@ def evaluate_plans(bundle: dict, inputs: Inputs, plans: pd.DataFrame) -> pd.Data
     df["supported"] = df["unsupported_reason"] == ""
     df["meets_targets"] = df["pass_rating"] & df["pass_wait"] & df["pass_coverage"]
     df["feasible"] = df["meets_targets"] & df["supported"]
-    df["failed_targets"] = df.apply(_failed, axis=1)
+    df["failed_targets"] = [
+        ", ".join(t for t, ok in zip(("rating", "wait", "coverage"), row, strict=True) if not ok)
+        for row in zip(df["pass_rating"], df["pass_wait"], df["pass_coverage"], strict=True)
+    ]
     df["shortfall"] = (
         np.maximum(inputs.min_rating - df["pred_rating"], 0) / 0.1
         + np.maximum(df["pred_wait"] - inputs.max_wait, 0) / 1.0
         + np.maximum(inputs.min_coverage - df["coverage"], 0) / 0.01
     )  # in units of 0.1 rating points, minutes and coverage points
     return df
-
-
-def _failed(row) -> str:
-    out = []
-    if not row["pass_rating"]:
-        out.append("rating")
-    if not row["pass_wait"]:
-        out.append("wait")
-    if not row["pass_coverage"]:
-        out.append("coverage")
-    return ", ".join(out)
 
 
 def grid() -> pd.DataFrame:

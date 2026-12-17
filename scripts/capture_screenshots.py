@@ -1,8 +1,9 @@
-"""Capture the three 1600x900 presentation screenshots from the running app over Chrome DevTools.
+"""Capture the three presentation screenshots from the running app over Chrome DevTools.
 
 Usage: python scripts/capture_screenshots.py            (starts Streamlit on port 8517 itself)
        python scripts/capture_screenshots.py --url http://localhost:8501
-Requires Google Chrome. Viewport 1280x720 CSS pixels at device scale 1.25 -> 1600x900 PNG.
+Requires Google Chrome. 1280 CSS pixels wide at device scale 1.25 -> 1600 px wide PNG, as tall as the page.
+--slides keeps a fixed 16:9 frame (1600x900) for half-slide images.
 """
 
 from __future__ import annotations
@@ -70,13 +71,20 @@ class Page:
         if not ok:
             raise RuntimeError(f"button not found: {text}")
 
-    def shot(self, path: Path):
+    def shot(self, path: Path, full_page: bool = False):
+        if full_page:
+            h = self.js("Math.ceil(document.querySelector('.stMainBlockContainer').getBoundingClientRect().bottom) + 8")
+            self.call("Emulation.setDeviceMetricsOverride", width=W, height=max(H, int(h)), deviceScaleFactor=SCALE,
+                      mobile=False)
+            time.sleep(1.0)
         overflow = self.js(
             "(() => { const m = document.querySelector('section.stMain, [data-testid=\"stMain\"]');"
             " return m ? m.scrollHeight - m.clientHeight : 0; })()"
         )
         data = self.call("Page.captureScreenshot", format="png")["data"]
         path.write_bytes(base64.b64decode(data))
+        if full_page:
+            self.call("Emulation.setDeviceMetricsOverride", width=W, height=H, deviceScaleFactor=SCALE, mobile=False)
         print(f"saved {path.relative_to(ROOT)} (main overflow {overflow}px)")
         return overflow
 
@@ -133,7 +141,7 @@ def main() -> int:
         page.call("Page.navigate", url=f"{url}/?view=evaluation&{q}")
         page.wait_for("document.querySelector('table.bts') !== null")
         page.settle()
-        overflow["05"] = page.shot(out / "05_model_evaluation.png")
+        overflow["05"] = page.shot(out / "05_model_evaluation.png", full_page=not args.slides)
 
         page.call("Page.navigate", url=f"{url}/?view=simulator&{q}")
         page.wait_for("document.querySelector('.bts-tiles') !== null")
@@ -141,16 +149,16 @@ def main() -> int:
         if not args.slides:
             page.click_button("Reset")
             page.settle()
-        overflow["06"] = page.shot(out / "06_simulator_default.png")
+        overflow["06"] = page.shot(out / "06_simulator_default.png", full_page=not args.slides)
 
         if args.slides:
             page.call("Page.navigate", url=f"{url}/?view=results&{q}")
             page.wait_for("[...document.querySelectorAll('button')].some(b => b.innerText.trim() === 'Compare plans')")
             page.settle()
         page.click_button("Compare plans")
-        page.wait_for("document.querySelector('.js-plotly-plot') !== null && document.querySelector('table.bts') !== null")
+        page.wait_for("document.querySelector('.bts-svg') !== null && document.querySelector('table.bts') !== null")
         page.settle()
-        overflow["07"] = page.shot(out / "07_scenario_results.png")
+        overflow["07"] = page.shot(out / "07_scenario_results.png", full_page=not args.slides)
     finally:
         chrome.terminate()
         if app:
@@ -158,7 +166,7 @@ def main() -> int:
         shutil.rmtree(profile, ignore_errors=True)
     bad = {k: v for k, v in overflow.items() if v > 2}
     if bad:
-        print(f"WARNING: content overflows the 720px viewport in {bad}")
+        print(f"WARNING: content overflows the viewport in {bad}")
         return 1
     return 0
 

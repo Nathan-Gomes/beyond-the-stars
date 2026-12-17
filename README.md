@@ -80,7 +80,7 @@ network at runtime: no API keys, no paid services.
 | Export data for the web version | `python scripts/export_web.py OUT.json` |
 | Offline rehearsal | Turn Wi-Fi off, then `streamlit run app.py` |
 
-Views: `?view=simulator` (default), `?view=results` and `?view=evaluation`.
+Views: `?view=simulator` (default), `?view=results`, `?view=evaluation` and `?view=data`. The layout matches the interactive simulator on the portfolio case study: a five-step walk-through, sliders, and charts drawn as inline SVG (no charting library).
 
 ## How it works
 
@@ -125,7 +125,7 @@ infeasible; it never relaxes the targets.
 | `outputs/all_plans.csv` | All 182 plans: predictions, support exclusions, target failures, feasibility, frontier membership |
 | `outputs/run_manifest.json` | Build, seed, Python and package versions, defaults, SHA-256 of data, models, evaluation and screenshots |
 | `outputs/test_results.txt` | Output of the last full test run |
-| `screenshots/*.png` | 1600 × 900 captures of the app from the same build (1280 × 720 CSS at 1.25×) |
+| `screenshots/*.png` | Full-page captures of the app from the same build, 1600 px wide (1280 CSS px at 1.25×) |
 
 ## Limitations
 

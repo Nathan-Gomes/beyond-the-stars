@@ -211,3 +211,19 @@ def test_evaluate_plans_flags_failures(bundle):
     assert p["failed_targets"] == ", ".join(
         n for n, ok in (("rating", p["pass_rating"]), ("wait", p["pass_wait"]), ("coverage", p["pass_coverage"])) if not ok
     )
+
+
+def test_prediction_cache_matches_models():
+    import numpy as np
+
+    from src.scenario_engine import PLAN_KEY, grid, load_bundle, predict_cached
+    from src.train_models import predict_targets
+
+    bundle = load_bundle()
+    df = grid().assign(location="Health Sciences", day_of_week="Fri", expected_demand=170, service_hours=4)[PLAN_KEY]
+    direct = predict_targets(bundle["models"], df)
+    first = predict_cached(bundle["models"], df)
+    again = predict_cached(bundle["models"], df.iloc[::-1].reset_index(drop=True))
+    for t in ("wait", "served", "rating"):
+        assert np.allclose(first[t], direct[t], rtol=0, atol=1e-12)
+        assert np.allclose(again[t], direct[t][::-1], rtol=0, atol=1e-12)

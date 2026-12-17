@@ -33,7 +33,7 @@ from src.generate_data import generate
 from src.scenario_engine import Inputs, comparison_table, evaluate_plans, load_bundle, search
 from src.train_models import save, train
 
-PACKAGES = ["numpy", "pandas", "scikit-learn", "streamlit", "plotly", "joblib", "pytest"]
+PACKAGES = ["numpy", "pandas", "scikit-learn", "streamlit", "joblib", "pytest"]
 SCREENSHOTS = ["05_model_evaluation.png", "06_simulator_default.png", "07_scenario_results.png"]
 
 PLAN_COLUMNS = [
@@ -243,7 +243,7 @@ def manifest() -> None:
         "screenshots": {
             f"screenshots/{n}": sha256(SCREENSHOTS_DIR / n) for n in SCREENSHOTS if (SCREENSHOTS_DIR / n).exists()
         },
-        "screenshot_viewport": "1280x720 CSS px at device scale 1.25 (1600x900 PNG), headless Chrome",
+        "screenshot_viewport": "1280 CSS px wide at device scale 1.25 (1600 px wide full-page PNG), headless Chrome",
         "tests": summary,
         "selected_models": {k: MODEL_LABELS[v] for k, v in load_bundle()["selected"].items()},
         "model_order": MODEL_ORDER,
